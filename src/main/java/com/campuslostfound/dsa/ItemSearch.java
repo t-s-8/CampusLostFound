@@ -4,6 +4,7 @@ import com.campuslostfound.exception.InvalidItemException;
 import com.campuslostfound.model.FoundItem;
 import com.campuslostfound.model.Item;
 import com.campuslostfound.model.ItemStatus;
+import com.campuslostfound.util.Text;
 import com.campuslostfound.model.ItemType;
 import com.campuslostfound.model.LostItem;
 
@@ -90,10 +91,9 @@ public class ItemSearch {
         if (category == null || category.trim().isEmpty()) {
             return baseResults;
         }
-        String cat = category.trim().toLowerCase();
         List<Item> filtered = new ArrayList<>();
         for (Item item : baseResults) {
-            if (item.getCategory().toLowerCase().equals(cat)) {
+            if (Text.same(item.getCategory(), category)) {
                 filtered.add(item);
             }
         }

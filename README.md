@@ -26,29 +26,40 @@ administrator reviews.
 ## How the matching works
 
 Every new report is compared against every active report of the opposite type. Five weighted
-signals produce a score out of 100:
+signals produce a score out of 100, and they add up to exactly 100:
 
 | Signal | Weight | How it scores |
 |---|---|---|
-| Category | 25 | Exact match, case and whitespace insensitive |
+| Category | 20 | The same category, whatever the case or spacing. The report form is a dropdown of the campus categories and the API refuses anything else, so two reports cannot disagree about what "Personal Belongings" is called. |
 | Campus location | 25 | Same location |
-| Date | 20 | Same day 20, within 2 days 16, 5 days 12, 7 days 8, 14 days 4, otherwise 0 |
-| Name | 20 | Token Jaccard similarity × 20 |
-| Description | 10 | Token Jaccard similarity × 10 |
+| Date | 15 | Same day 15, within 2 days 12, 5 days 9, 7 days 6, 14 days 3, otherwise 0 |
+| Name | 15 | Shared key words in the two names |
+| Description | 25 | Shared key words in the two descriptions |
 
-A score of **70 or more** is recorded as a possible match. Text is lowercased, punctuation is
-stripped, common words ("the", "a", "with", "of") are dropped, and the remainder is compared as a
-set, so "Blue Hydro Flask Water Bottle" and "blue insulated water flask" share enough tokens to
-score well.
+The description carries the most weight after the location, because it is where a student writes the
+words that actually identify the item: "brown stitching", "library card", "bus pass". Text is
+lowercased, punctuation is stripped, and common words ("the", "with", "found") and words of one or
+two letters are dropped. What is left is compared as a set, and the score is twice the shared words
+divided by the words on both sides (the Sorensen-Dice coefficient), so a long description is not
+punished for being longer than a short one.
+
+Every score can be explained. `MatchBreakdown` keeps the five numbers, and the Possible matches page
+shows them next to the score along with the key words the two descriptions share, so
+"63.2 = category 20/20 + location 0/25 + date 15/15 + name 15/15 + description 13.2/25" is visible
+rather than implied.
+
+A score of **70 or more** is recorded as a possible match. A pair scoring **50 to 69** is shown as a
+low confidence suggestion: it is recomputed when the page asks for it, it is never written to the
+database, and it cannot be claimed.
 
 Candidates are ranked through a binary max-heap (`MatchPriorityQueue`), ordered by score, then by
-recency, then by id, so the strongest candidate comes first. The weights, threshold and similarity
-function live in `dsa/MatchAlgorithm.java` and are unit tested directly.
+recency, then by id, so the strongest candidate comes first. The weights, threshold and text rules
+live in `dsa/MatchAlgorithm.java` and `util/Text.java`, and are unit tested directly.
 
-A worked example from the seed data: a lost "Black Casio digital watch" reported at the Sports
-Complex today against a found "Black Casio digital watch" at the Sports Complex dated today scores
-25 + 25 + 20 + 20 + 10 = 100. Change the location and it drops to 75. Change the date by a week and
-it drops to 63, which is no longer a match.
+A worked example from the seed data: a lost "Black Leather Wallet" reported at the Student Cafeteria
+against the found wallet at the Student Cafeteria, described with the same details, scores
+20 + 25 + 15 + 15 + 25 = 100. Move the lost report to the Sports Complex and the same pair scores
+20 + 0 + 15 + 15 + 13.2 = 63.2: a low confidence suggestion instead of a match.
 
 ## How claim approval stays consistent
 
@@ -80,7 +91,7 @@ written.
 | Database | MySQL 8, or TiDB Cloud (MySQL-compatible) in production |
 | Frontend | Static HTML, CSS and vanilla JavaScript served by Spring Boot. No build step, no framework. |
 | Auth | Server-side sessions, PBKDF2-HMAC-SHA256 at 310,000 iterations, CSRF token on every mutating request |
-| Tests | JUnit 6, 92 tests in 14 classes |
+| Tests | JUnit 6, 83 tests in 16 classes run without a database |
 
 ## Project structure
 
@@ -153,14 +164,15 @@ instance warm without also alarming on a database problem.
 mvn test
 ```
 
-92 tests across 14 classes. 66 of them run anywhere; the 26 in the four database-backed classes
-skip themselves when MySQL is not reachable, so a clean checkout passes without a database. Set
+83 tests across 16 classes run anywhere. The four database-backed classes add their own when MySQL
+is reachable, and skip themselves when it is not, so a clean checkout passes without a database. Set
 `DB_URL`, `DB_USER` and `DB_PASSWORD` to run those too.
 
-What is covered: the matching weights and threshold, the priority queue ordering, search and
-filtering, model validation and edge cases, password hashing, claim rules (self-claim, duplicate
-claim, wrong item type), and the claim approval transaction including a forced mid-transaction
-failure.
+What is covered: the matching weights and threshold, the low confidence band, the score breakdown,
+text normalisation and key word overlap, the category list and its canonical spellings, the priority
+queue ordering, search and filtering, model validation and edge cases, password hashing, claim rules
+(self-claim, duplicate claim, wrong item type), and the claim approval transaction including a forced
+mid-transaction failure.
 
 CI runs `mvn -B -ntp verify` on JDK 26 for every push and pull request.
 

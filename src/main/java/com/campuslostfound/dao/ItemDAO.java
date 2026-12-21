@@ -7,6 +7,7 @@ import com.campuslostfound.model.Item;
 import com.campuslostfound.model.ItemStatus;
 import com.campuslostfound.model.ItemType;
 import com.campuslostfound.model.LostItem;
+import com.campuslostfound.util.Text;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -190,8 +191,10 @@ public class ItemDAO {
             params.add(pattern);
         }
         if (category != null && !category.trim().isEmpty()) {
-            sql.append(" AND category = ?");
-            params.add(category.trim());
+            // Compared lowercased and trimmed, because the same category can arrive as
+            // "Personal Belongings", "personal belongings", or with stray spaces.
+            sql.append(" AND LOWER(TRIM(category)) = ?");
+            params.add(Text.normalise(category));
         }
         if (locationId != null && locationId > 0) {
             sql.append(" AND location_id = ?");
