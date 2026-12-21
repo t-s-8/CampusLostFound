@@ -5,6 +5,7 @@ import com.campuslostfound.exception.CampusLostFoundException;
 import com.campuslostfound.model.Admin;
 import com.campuslostfound.model.User;
 import com.campuslostfound.model.UserRole;
+import com.campuslostfound.util.Text;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -34,7 +35,7 @@ public class AuthService {
             throw new CampusLostFoundException("Password must be at least 6 characters long.");
         }
 
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = Text.normalise(email);
         Optional<User> existing = userDAO.findByEmail(normalizedEmail);
         if (existing.isPresent()) {
             throw new CampusLostFoundException("An account with email " + normalizedEmail + " already exists.");
@@ -56,7 +57,7 @@ public class AuthService {
             throw new CampusLostFoundException("Email and password must not be null.");
         }
 
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = Text.normalise(email);
         User user = userDAO.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new CampusLostFoundException("Invalid email or password."));
 

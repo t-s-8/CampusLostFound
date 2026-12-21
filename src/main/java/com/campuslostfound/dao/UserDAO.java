@@ -4,6 +4,7 @@ import com.campuslostfound.database.DatabaseConnection;
 import com.campuslostfound.exception.CampusLostFoundException;
 import com.campuslostfound.model.Admin;
 import com.campuslostfound.model.User;
+import com.campuslostfound.util.Text;
 import com.campuslostfound.model.UserRole;
 
 import java.sql.Connection;
@@ -51,7 +52,7 @@ public class UserDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setString(1, email != null ? email.trim().toLowerCase() : "");
+            stmt.setString(1, Text.normalise(email));
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(mapResultSetToUser(rs));

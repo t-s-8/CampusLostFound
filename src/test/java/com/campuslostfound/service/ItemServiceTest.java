@@ -217,8 +217,8 @@ class ItemServiceTest {
     @Test
     @DisplayName("Retrieval filters: active lost, active found, and items by reporter")
     void testRetrievalFilters() {
-        itemService.reportLostItem(10, 1, "Lost Book", "Books", "Math", LocalDate.now());
-        itemService.reportFoundItem(10, 1, "Found Book", "Books", "Physics", LocalDate.now());
+        itemService.reportLostItem(10, 1, "Lost Book", "Books & Stationery", "Math", LocalDate.now());
+        itemService.reportFoundItem(10, 1, "Found Book", "Books & Stationery", "Physics", LocalDate.now());
         itemService.reportLostItem(20, 2, "Lost Keys", "Keys", "Car", LocalDate.now());
 
         assertEquals(2, itemService.getActiveLostItems().size());
@@ -226,5 +226,21 @@ class ItemServiceTest {
         assertEquals(2, itemService.getItemsByReporter(10).size());
         assertEquals(1, itemService.getItemsByReporter(20).size());
         assertEquals(3, itemService.getAllItems().size());
+    }
+
+    @Test
+    @DisplayName("A category outside the campus list is refused")
+    void testUnknownCategoryRefused() {
+        InvalidItemException error = assertThrows(InvalidItemException.class,
+                () -> itemService.reportLostItem(10, 1, "Wallet", "Wallets", "Black leather", LocalDate.now()));
+        assertTrue(error.getMessage().contains("Category must be one of"), error.getMessage());
+    }
+
+    @Test
+    @DisplayName("The category is stored in its one canonical spelling")
+    void testCategoryIsStoredCanonically() {
+        LostItem lost = itemService.reportLostItem(10, 1, "Black leather wallet", "personal belongings",
+                "Black leather with a library card", LocalDate.now());
+        assertEquals("Personal Belongings", lost.getCategory());
     }
 }

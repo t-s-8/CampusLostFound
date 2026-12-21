@@ -42,6 +42,17 @@ class MatchServiceTest {
             return res;
         }
 
+        @Override
+        public List<Item> findByUserId(int userId) {
+            List<Item> res = new ArrayList<>();
+            for (Item item : items) {
+                if (item.getUserId() == userId) {
+                    res.add(item);
+                }
+            }
+            return res;
+        }
+
         void add(Item item) {
             items.add(item);
         }
@@ -101,5 +112,45 @@ class MatchServiceTest {
         assertTrue(topMatch.getScore() >= 70.0, "Score should exceed 70.0 possible match threshold");
 
         assertTrue(matchDAO.getCount() >= 1);
+    }
+
+    @Test
+    @DisplayName("A near miss comes back as a low confidence suggestion and is never saved")
+    void testLowConfidenceSuggestionIsNotSaved() {
+        LocalDate date = LocalDate.of(2026, 12, 21);
+
+        Item found = new FoundItem(4, 5, 4, "Black Leather Wallet", "Personal Belongings",
+                "Bifold wallet with a library card and a folded bus ticket inside, no cash.", date);
+        itemDAO.add(found);
+
+        Item lost = new LostItem(30002, 1, 5, "Black leather wallet", "personal belongings",
+                "black leather wallet with brown stitching, a library card and a bus pass inside", date);
+        itemDAO.add(lost);
+
+        List<Match> suggestions = matchService.findLowConfidenceMatchesForUser(1);
+
+        assertEquals(1, suggestions.size());
+        assertTrue(suggestions.get(0).isLowConfidence(), "Expected 50 to 69, got " + suggestions.get(0).getScore());
+        assertNotNull(suggestions.get(0).getBreakdown());
+        assertEquals(0, matchDAO.getCount(), "A suggestion must never be written to the database");
+    }
+
+    @Test
+    @DisplayName("A pair at the same location is saved as a match, not offered as a suggestion")
+    void testSameLocationPairIsSavedNotSuggested() {
+        LocalDate date = LocalDate.of(2026, 12, 21);
+
+        Item found = new FoundItem(4, 5, 5, "Black Leather Wallet", "Personal Belongings",
+                "Bifold wallet with a library card and a folded bus ticket inside, no cash.", date);
+        itemDAO.add(found);
+
+        Item lost = new LostItem(30002, 1, 5, "Black leather wallet", "personal belongings",
+                "black leather wallet with brown stitching, a library card and a bus pass inside", date);
+        itemDAO.add(lost);
+
+        assertTrue(matchService.findLowConfidenceMatchesForUser(1).isEmpty());
+        List<Match> ranked = matchService.findAndRecordMatchesForItem(lost);
+        assertTrue(ranked.get(0).isPossibleMatch(), "Expected a saved match, got " + ranked.get(0).getScore());
+        assertEquals(1, matchDAO.getCount());
     }
 }

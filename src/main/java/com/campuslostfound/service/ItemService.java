@@ -3,6 +3,7 @@ package com.campuslostfound.service;
 import com.campuslostfound.dao.ItemDAO;
 import com.campuslostfound.dao.LocationDAO;
 import com.campuslostfound.exception.InvalidItemException;
+import com.campuslostfound.model.Categories;
 import com.campuslostfound.model.FoundItem;
 import com.campuslostfound.model.Item;
 import com.campuslostfound.model.ItemStatus;
@@ -33,8 +34,8 @@ public class ItemService {
 
     public LostItem reportLostItem(int userId, int locationId, String name, String category,
                                    String description, LocalDate date) {
-        validateItemAttributes(name, category, date, userId, locationId);
-        LostItem lostItem = new LostItem(userId, locationId, name, category, description, date);
+        String canonicalCategory = validateItemAttributes(name, category, date, userId, locationId);
+        LostItem lostItem = new LostItem(userId, locationId, name, canonicalCategory, description, date);
         Item saved = itemDAO.create(lostItem);
 
         coordinateMatching(saved);
@@ -44,8 +45,8 @@ public class ItemService {
 
     public FoundItem reportFoundItem(int userId, int locationId, String name, String category,
                                      String description, LocalDate date) {
-        validateItemAttributes(name, category, date, userId, locationId);
-        FoundItem foundItem = new FoundItem(userId, locationId, name, category, description, date);
+        String canonicalCategory = validateItemAttributes(name, category, date, userId, locationId);
+        FoundItem foundItem = new FoundItem(userId, locationId, name, canonicalCategory, description, date);
         Item saved = itemDAO.create(foundItem);
 
         coordinateMatching(saved);
@@ -95,12 +96,23 @@ public class ItemService {
         }
     }
 
-    private void validateItemAttributes(String name, String category, LocalDate date, int userId, int locationId) {
+    /**
+     * Checks a report before it is saved and returns the category in its canonical spelling.
+     *
+     * <p>The category must be one the campus uses. That is what keeps "personal belongings",
+     * "Personal Belongings" and "belongings" from becoming three categories that never match
+     * each other, and it is why the browser form is a dropdown instead of a text box.
+     */
+    private String validateItemAttributes(String name, String category, LocalDate date, int userId, int locationId) {
         if (name == null || name.trim().isEmpty()) {
             throw new InvalidItemException("Item name cannot be empty.");
         }
         if (category == null || category.trim().isEmpty()) {
             throw new InvalidItemException("Item category cannot be empty.");
+        }
+        String canonicalCategory = Categories.canonical(category);
+        if (canonicalCategory == null) {
+            throw new InvalidItemException("Category must be one of: " + Categories.describe() + ".");
         }
         if (date == null) {
             throw new InvalidItemException("Item date is required.");
@@ -114,5 +126,6 @@ public class ItemService {
         if (locationDAO.findById(locationId).isEmpty()) {
             throw new InvalidItemException("Location with ID " + locationId + " does not exist.");
         }
+        return canonicalCategory;
     }
 }

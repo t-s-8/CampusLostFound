@@ -9,12 +9,19 @@ public class Match {
 
     public static final double MATCH_THRESHOLD = 70.0;
 
+    /**
+     * From here up, a pair is worth showing a student as a low confidence suggestion,
+     * even though it is below the cut-off and is never saved as a match.
+     */
+    public static final double SUGGESTION_THRESHOLD = 50.0;
+
     private int matchId;
     private int lostItemId;
     private int foundItemId;
     private double score;
     private MatchStatus status;
     private LocalDateTime createdAt;
+    private MatchBreakdown breakdown;
 
     public Match(int lostItemId, int foundItemId, double score) {
         this(0, lostItemId, foundItemId, score, MatchStatus.PENDING, LocalDateTime.now());
@@ -95,6 +102,23 @@ public class Match {
 
     public boolean isPossibleMatch() {
         return this.score >= MATCH_THRESHOLD;
+    }
+
+    /**
+     * A pair worth showing but not worth saving: at or above the suggestion floor and
+     * below the match cut-off. Nothing is stored for these.
+     */
+    public boolean isLowConfidence() {
+        return this.score >= SUGGESTION_THRESHOLD && this.score < MATCH_THRESHOLD;
+    }
+
+    /** The five numbers this score came from, or null when the match was loaded from the database. */
+    public MatchBreakdown getBreakdown() {
+        return breakdown;
+    }
+
+    public void setBreakdown(MatchBreakdown breakdown) {
+        this.breakdown = breakdown;
     }
 
     @Override
