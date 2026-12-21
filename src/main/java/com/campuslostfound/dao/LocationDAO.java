@@ -10,7 +10,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class LocationDAO {
@@ -70,6 +72,19 @@ public class LocationDAO {
         } catch (SQLException e) {
             throw new CampusLostFoundException("Database error retrieving all locations: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * All campus locations keyed by location id, fetched with a single query.
+     * Callers use this instead of calling findById once per row, because every
+     * findById opens its own database connection.
+     */
+    public Map<Integer, Location> findAllById() {
+        Map<Integer, Location> byId = new LinkedHashMap<>();
+        for (Location location : findAll()) {
+            byId.put(location.getLocationId(), location);
+        }
+        return byId;
     }
 
     private Location mapResultSetToLocation(ResultSet rs) throws SQLException {
