@@ -1,5 +1,6 @@
 package com.campuslostfound.api;
 
+import com.campuslostfound.dao.UserDAO;
 import com.campuslostfound.database.DatabaseConnection;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,13 +24,20 @@ import java.util.Map;
 @RequestMapping("/api")
 public class HealthController {
 
+    private final UserDAO users;
     private final long startedAt = System.currentTimeMillis();
+
+    public HealthController(UserDAO users) { this.users = users; }
 
     @GetMapping("/health")
     public Map<String, Object> health() {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", "UP");
-        body.put("database", databaseState());
+        String database = databaseState();
+        body.put("database", database);
+        // "no" is the state that used to be invisible: the site works but nobody can
+        // review claims. "unknown" means the database could not be asked.
+        body.put("admin", "down".equals(database) ? "unknown" : adminState());
         body.put("uptimeSeconds", (System.currentTimeMillis() - startedAt) / 1000);
         body.put("time", Instant.now().toString());
         return body;
@@ -40,6 +48,14 @@ public class HealthController {
             return DatabaseConnection.isDatabaseAvailable() ? "up" : "down";
         } catch (RuntimeException ex) {
             return "down";
+        }
+    }
+
+    private String adminState() {
+        try {
+            return users.countAdmins() > 0 ? "yes" : "no";
+        } catch (RuntimeException ex) {
+            return "unknown";
         }
     }
 }

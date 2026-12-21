@@ -27,9 +27,25 @@ public class AdminBootstrap implements ApplicationRunner {
     }
 
     @Override public void run(ApplicationArguments args) {
-        if ((email == null || email.isBlank()) && (password == null || password.isBlank())) return;
-        if (email == null || email.isBlank() || password == null || password.length() < 16) {
-            throw new IllegalStateException("Set both WEB_BOOTSTRAP_ADMIN_EMAIL and WEB_BOOTSTRAP_ADMIN_PASSWORD; password must be at least 16 characters.");
+        // Nothing here may stop the application from starting. A misconfigured or
+        // missing administrator is a degraded feature, not a reason to serve nothing:
+        // an exception out of this method aborts startup and the host returns 5xx on
+        // every path, which is far worse than a site with no administrator.
+        boolean noEmail = email == null || email.isBlank();
+        boolean noPassword = password == null || password.isBlank();
+
+        if (noEmail && noPassword) {
+            log.warn("No administrator is configured. Set WEB_BOOTSTRAP_ADMIN_EMAIL and WEB_BOOTSTRAP_ADMIN_PASSWORD (16 characters or more) and restart to create one. The site is running without an administrator.");
+            return;
+        }
+        if (noEmail) {
+            log.error("WEB_BOOTSTRAP_ADMIN_EMAIL is missing while WEB_BOOTSTRAP_ADMIN_PASSWORD is set, so no administrator was created. Set both and restart. The site is running without an administrator.");
+            return;
+        }
+        if (noPassword || password.length() < 16) {
+            log.error("WEB_BOOTSTRAP_ADMIN_PASSWORD is {} characters but at least 16 are required, so no administrator was created for {}. Set a password of 16 characters or more and restart. The site is running without an administrator.",
+                    noPassword ? 0 : password.length(), email.trim().toLowerCase());
+            return;
         }
         String normalized=email.trim().toLowerCase();
         String hash=PasswordHasher.encode(password);

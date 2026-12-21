@@ -106,6 +106,18 @@ public class UserDAO {
         }
     }
 
+    /** How many administrator accounts exist. Used by the health check. */
+    public long countAdmins() {
+        String sql = "SELECT COUNT(*) FROM users WHERE role = 'ADMIN'";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            return rs.next() ? rs.getLong(1) : 0L;
+        } catch (SQLException e) {
+            throw new CampusLostFoundException("Database error counting administrators: " + e.getMessage(), e);
+        }
+    }
+
     public List<User> findAll() {
         String sql = "SELECT user_id, name, email, password_hash, role, created_at FROM users ORDER BY user_id";
         List<User> users = new ArrayList<>();

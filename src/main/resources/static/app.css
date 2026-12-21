@@ -11,3 +11,4 @@
    SIL Open Font License 1.1, see fonts/OFL.txt. */
 @font-face{font-family:'DM Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/dm-sans.woff2') format('woff2')}
 @font-face{font-family:'Manrope';font-style:normal;font-weight:700 800;font-display:swap;src:url('/fonts/manrope.woff2') format('woff2')}
+.panel-head select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;color:#465669;font-size:12px}
