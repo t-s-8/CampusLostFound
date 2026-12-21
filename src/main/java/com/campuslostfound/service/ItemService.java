@@ -11,6 +11,7 @@ import com.campuslostfound.model.LostItem;
 import com.campuslostfound.model.Match;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,6 +63,11 @@ public class ItemService {
 
     public List<Item> getActiveFoundItems() {
         return itemDAO.findByTypeAndStatus(ItemType.FOUND, ItemStatus.ACTIVE);
+    }
+
+    /** Items for a set of ids, fetched in one query instead of one lookup per row. */
+    public List<Item> findByIds(Collection<Integer> itemIds) {
+        return itemDAO.findByIds(itemIds);
     }
 
     public List<Item> getItemsByReporter(int userId) {

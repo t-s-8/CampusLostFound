@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, production-ready]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The project targets Java 26 (maven.compiler.release=26), so a default
+      # runner JDK fails with "invalid target release". Keep this in step with
+      # <maven.compiler.release> in pom.xml.
+      - name: Set up JDK 26
+        uses: actions/setup-java@v4
+        with:
+          java-version: '26'
+          distribution: temurin
+          cache: maven
+
+      # verify, not test: it also runs the Spring Boot repackage step that
+      # produces the jar the Dockerfile ships, so a packaging failure fails CI.
+      # No database service is needed: the four database-backed test classes
+      # skip themselves when MySQL is unreachable.
+      - name: Build and test
+        run: mvn -B -ntp verify
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7

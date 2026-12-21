@@ -31,8 +31,12 @@ public class MatchController {
                     ? matches.getMatchesForLostItem(item.getItemId()) : matches.getMatchesForFoundItem(item.getItemId());
             found.forEach(m -> visible.put(m.getMatchId(),m));
         }
+        if (visible.isEmpty()) return List.of();
+        Map<Integer,Item> itemById = loadItems(visible.values());
+        Map<Integer,Location> locationById = locations.findAllById();
         return visible.values().stream().sorted(Comparator.comparingDouble(Match::getScore).reversed())
-                .map(m -> MatchRecord.from(m, itemRecord(m.getLostItemId(), user.getUserId()), itemRecord(m.getFoundItemId(), user.getUserId()))).toList();
+                .map(m -> MatchRecord.from(m, itemRecord(m.getLostItemId(), itemById, locationById, user.getUserId()),
+                        itemRecord(m.getFoundItemId(), itemById, locationById, user.getUserId()))).toList();
     }
     @PutMapping("/{id}/status")
     public Map<String,Boolean> updateStatus(@PathVariable int id, @RequestBody StatusRequest request, HttpSession session) {
@@ -40,9 +44,22 @@ public class MatchController {
         try { return Map.of("updated",matches.updateMatchStatus(id,MatchStatus.valueOf(request.status().toUpperCase()))); }
         catch(Exception ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unknown match status."); }
     }
-    private ItemRecord itemRecord(int id, int viewerUserId) {
-        Item item=items.getItemById(id).orElse(null);
-        return item==null ? null : ItemRecord.from(item,locations.findById(item.getLocationId()).orElse(null),viewerUserId);
+    /** Both sides of every match, fetched with a single query instead of one lookup per row. */
+    private Map<Integer,Item> loadItems(Collection<Match> matches) {
+        Set<Integer> ids = new LinkedHashSet<>();
+        for (Match match : matches) {
+            ids.add(match.getLostItemId());
+            ids.add(match.getFoundItemId());
+        }
+        Map<Integer,Item> byId = new HashMap<>();
+        for (Item item : items.findByIds(ids)) {
+            byId.put(item.getItemId(), item);
+        }
+        return byId;
+    }
+    private ItemRecord itemRecord(int id, Map<Integer,Item> itemById, Map<Integer,Location> locationById, int viewerUserId) {
+        Item item=itemById.get(id);
+        return item==null ? null : ItemRecord.from(item,locationById.get(item.getLocationId()),viewerUserId);
     }
     public record StatusRequest(String status) { }
 }

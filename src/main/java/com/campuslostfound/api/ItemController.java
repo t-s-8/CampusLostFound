@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/items")
@@ -33,16 +34,26 @@ public class ItemController {
                                  @RequestParam(defaultValue="false") boolean mine,
                                  HttpSession session) {
         User user = optionalUser(session);
+        if (mine && user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in required.");
+        Map<Integer, Location> locationById = locations.findAllById();
         if (mine) {
-            if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in required.");
             return items.getItemsByReporter(user.getUserId()).stream()
-                    .map(item -> ItemRecord.from(item, locations.findById(item.getLocationId()).orElse(null), user.getUserId())).toList();
+                    .map(item -> ItemRecord.from(item, locationById.get(item.getLocationId()), user.getUserId())).toList();
         }
         boolean admin = user != null && user.isAdmin();
-        ItemStatus safeStatus = admin && status != null ? parseStatus(status) : ItemStatus.ACTIVE;
         ItemType itemType = type == null || type.isBlank() ? null : parseType(type);
-        return search.search(keyword, category, locationId, itemType, safeStatus).stream()
-                .map(item -> ItemRecord.from(item, locations.findById(item.getLocationId()).orElse(null), user == null ? null : user.getUserId())).toList();
+        Integer viewerId = user == null ? null : user.getUserId();
+
+        // An admin may ask for any single status. Everyone else sees active reports
+        // plus reports that already have a possible match: dropping matched reports
+        // from the list made a fresh report look as if it had failed.
+        List<Item> found = admin && status != null
+                ? search.search(keyword, category, locationId, itemType, parseStatus(status))
+                : search.searchWithStatuses(keyword, category, locationId, itemType,
+                        List.of(ItemStatus.ACTIVE, ItemStatus.MATCHED));
+
+        return found.stream()
+                .map(item -> ItemRecord.from(item, locationById.get(item.getLocationId()), viewerId)).toList();
     }
 
     @PostMapping

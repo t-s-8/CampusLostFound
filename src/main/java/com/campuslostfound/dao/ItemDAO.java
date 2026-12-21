@@ -18,6 +18,9 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -99,6 +102,39 @@ public class ItemDAO {
         }
     }
 
+    /**
+     * Items for a set of ids, fetched with a single query.
+     * Callers use this instead of calling findById once per row, because every
+     * findById opens its own database connection.
+     */
+    public List<Item> findByIds(Collection<Integer> itemIds) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Integer> ids = new ArrayList<>(new LinkedHashSet<>(itemIds));
+        String placeholders = String.join(",", Collections.nCopies(ids.size(), "?"));
+        String sql = "SELECT item_id, user_id, location_id, name, category, description, item_type, item_date, status, created_at " +
+                "FROM items WHERE item_id IN (" + placeholders + ")";
+
+        List<Item> items = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            for (int i = 0; i < ids.size(); i++) {
+                stmt.setInt(i + 1, ids.get(i));
+            }
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    items.add(mapResultSetToItem(rs));
+                }
+            }
+            return items;
+        } catch (SQLException e) {
+            throw new CampusLostFoundException("Database error finding items by ID list: " + e.getMessage(), e);
+        }
+    }
+
     public List<Item> findByUserId(int userId) {
         String sql = "SELECT item_id, user_id, location_id, name, category, description, item_type, item_date, status, created_at " +
                 "FROM items WHERE user_id = ? ORDER BY item_date DESC";
@@ -132,6 +168,18 @@ public class ItemDAO {
     }
 
     public List<Item> search(String keyword, String category, Integer locationId, ItemType type, ItemStatus status) {
+        return searchWithStatuses(keyword, category, locationId, type, status == null ? null : List.of(status));
+    }
+
+    /**
+     * Same as search, but matching any of several statuses.
+     *
+     * <p>Public browsing needs this: it shows active reports and reports that already
+     * have a possible match, because a report that vanishes the moment it matches
+     * looks to its owner like a report that failed.
+     */
+    public List<Item> searchWithStatuses(String keyword, String category, Integer locationId, ItemType type,
+                                         Collection<ItemStatus> statuses) {
         StringBuilder sql = new StringBuilder("SELECT item_id, user_id, location_id, name, category, description, item_type, item_date, status, created_at FROM items WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
@@ -153,9 +201,11 @@ public class ItemDAO {
             sql.append(" AND item_type = ?");
             params.add(type.name());
         }
-        if (status != null) {
-            sql.append(" AND status = ?");
-            params.add(status.name());
+        if (statuses != null && !statuses.isEmpty()) {
+            sql.append(" AND status IN (").append(String.join(",", Collections.nCopies(statuses.size(), "?"))).append(")");
+            for (ItemStatus status : statuses) {
+                params.add(status.name());
+            }
         }
 
         sql.append(" ORDER BY item_date DESC, item_id DESC");
