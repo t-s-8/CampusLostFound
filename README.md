@@ -4,11 +4,25 @@ A campus lost-and-found for students and staff: report something lost or found, 
 others have reported, get matched automatically, and claim ownership with proof that an
 administrator reviews.
 
-**[Live app](https://campuslostfound.onrender.com)** · [How the matching works](#how-the-matching-works) · [Run it locally](#run-it-locally) · [Database design](#database-design)
+**[Live app](https://campuslostfound-q1m5.onrender.com)** · [The problem](#the-problem) · [How the matching works](#how-the-matching-works) · [Run it locally](#run-it-locally) · [Database design](#database-design)
 
 > First load may take a few seconds: the app runs on a free hosting tier that sleeps when idle.
 
-## What it does
+## The problem
+
+Lost property on a campus is run by a notice board, a group chat and a security desk with a box
+behind it. That works for about a day. A post scrolls out of sight, a found item sits in the box with
+nothing tying it to the person who lost it, and two students who lost the same kind of thing have no
+way to tell whose it is. Nobody records who claimed what, so the item goes to whoever asks first, and
+the same conversation happens again next week.
+
+The one tool that existed was a desktop application, so the matching only helped the person sitting
+at that machine: nobody standing in the library with a phone could use it.
+
+Three things were missing, then: reports that stay findable, a connection between a lost report and
+a found one, and a recorded decision about who owns what.
+
+## The solution
 
 - **Browse without an account.** Anyone can search the campus listings and filter by type and
   location. Signing in is only needed to report or claim.
