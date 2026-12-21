@@ -41,10 +41,19 @@ public class ItemController {
                     .map(item -> ItemRecord.from(item, locationById.get(item.getLocationId()), user.getUserId())).toList();
         }
         boolean admin = user != null && user.isAdmin();
-        ItemStatus safeStatus = admin && status != null ? parseStatus(status) : ItemStatus.ACTIVE;
         ItemType itemType = type == null || type.isBlank() ? null : parseType(type);
-        return search.search(keyword, category, locationId, itemType, safeStatus).stream()
-                .map(item -> ItemRecord.from(item, locationById.get(item.getLocationId()), user == null ? null : user.getUserId())).toList();
+        Integer viewerId = user == null ? null : user.getUserId();
+
+        // An admin may ask for any single status. Everyone else sees active reports
+        // plus reports that already have a possible match: dropping matched reports
+        // from the list made a fresh report look as if it had failed.
+        List<Item> found = admin && status != null
+                ? search.search(keyword, category, locationId, itemType, parseStatus(status))
+                : search.searchWithStatuses(keyword, category, locationId, itemType,
+                        List.of(ItemStatus.ACTIVE, ItemStatus.MATCHED));
+
+        return found.stream()
+                .map(item -> ItemRecord.from(item, locationById.get(item.getLocationId()), viewerId)).toList();
     }
 
     @PostMapping

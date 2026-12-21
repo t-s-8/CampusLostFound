@@ -168,6 +168,18 @@ public class ItemDAO {
     }
 
     public List<Item> search(String keyword, String category, Integer locationId, ItemType type, ItemStatus status) {
+        return searchWithStatuses(keyword, category, locationId, type, status == null ? null : List.of(status));
+    }
+
+    /**
+     * Same as search, but matching any of several statuses.
+     *
+     * <p>Public browsing needs this: it shows active reports and reports that already
+     * have a possible match, because a report that vanishes the moment it matches
+     * looks to its owner like a report that failed.
+     */
+    public List<Item> searchWithStatuses(String keyword, String category, Integer locationId, ItemType type,
+                                         Collection<ItemStatus> statuses) {
         StringBuilder sql = new StringBuilder("SELECT item_id, user_id, location_id, name, category, description, item_type, item_date, status, created_at FROM items WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
@@ -189,9 +201,11 @@ public class ItemDAO {
             sql.append(" AND item_type = ?");
             params.add(type.name());
         }
-        if (status != null) {
-            sql.append(" AND status = ?");
-            params.add(status.name());
+        if (statuses != null && !statuses.isEmpty()) {
+            sql.append(" AND status IN (").append(String.join(",", Collections.nCopies(statuses.size(), "?"))).append(")");
+            for (ItemStatus status : statuses) {
+                params.add(status.name());
+            }
         }
 
         sql.append(" ORDER BY item_date DESC, item_id DESC");

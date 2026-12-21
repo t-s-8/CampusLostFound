@@ -23,7 +23,13 @@ Before inviting evaluators to observe the system:
 
 ## Verified Demo Accounts
 
-Use these pre-seeded accounts during the live presentation:
+> [!IMPORTANT]
+> **This guide is for the local JavaFX desktop app and `database/seed.sql` only.**
+> The hosted web app uses `database/schema-tidb.sql`, `database/seed-tidb-locations.sql` and
+> `database/seed-tidb-demo.sql` instead, with a different set of accounts and a different
+> password. Never load `database/seed.sql` into the hosted database.
+
+Use these pre-seeded accounts for the local desktop demonstration:
 
 | User ID | Full Name | Email / Login ID | Role | Password | Demonstration Purpose |
 | :---: | :--- | :--- | :---: | :---: | :--- |
@@ -33,8 +39,15 @@ Use these pre-seeded accounts during the live presentation:
 | **4** | Charlie Davis | `charlie@campus.edu` | **STUDENT** | `DevPass@123` | Student account associated with lost ID card seed data |
 | **5** | Diana Prince | `diana@campus.edu` | **STUDENT** | `DevPass@123` | Student account with pre-seeded claims |
 
-> [!WARNING]
-> **Security Notice**: These credentials are for the local college-project demonstration environment only. They are shared development accounts and must not be reused in production.
+These are local development accounts on a dataset that ships with the repository, so their
+password is public by design. That is exactly why `database/seed.sql` must never be run against a
+hosted database, and why the hosted seed has no administrator row at all: the live administrator
+is created on startup from `WEB_BOOTSTRAP_ADMIN_EMAIL` and `WEB_BOOTSTRAP_ADMIN_PASSWORD`, so its
+password lives in the host's environment and not in this repository.
+
+The hosted demo accounts are five students — `aditi.sharma@`, `rohan.verma@`, `neha.kulkarni@`,
+`arjun.nair@` and `priya.menon@campus.edu` — and their password is set by the project owner and
+deliberately not written down here.
 
 ---
 

@@ -7,6 +7,7 @@ import com.campuslostfound.model.ItemStatus;
 import com.campuslostfound.model.ItemType;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 public class SearchService {
@@ -23,6 +24,11 @@ public class SearchService {
 
     public List<Item> search(String keyword, String category, Integer locationId, ItemType type, ItemStatus status) {
         return itemDAO.search(keyword, category, locationId, type, status);
+    }
+
+    public List<Item> searchWithStatuses(String keyword, String category, Integer locationId, ItemType type,
+                                         Collection<ItemStatus> statuses) {
+        return itemDAO.searchWithStatuses(keyword, category, locationId, type, statuses);
     }
 
     public List<Item> quickSearch(String keyword) {

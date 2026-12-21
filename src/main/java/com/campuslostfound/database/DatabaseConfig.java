@@ -3,11 +3,23 @@ package com.campuslostfound.database;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.sql.DriverManager;
 import java.util.Properties;
 
 public class DatabaseConfig {
 
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/campus_lost_found?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+
+    /**
+     * Seconds to wait for a TCP and TLS handshake before giving up.
+     *
+     * <p>Without this a dead or firewalled database makes every request hang until
+     * the host times it out, which on a free hosting instance looks like the site
+     * is broken rather than the database being unreachable. Five seconds is long
+     * enough for a cold serverless database to accept the connection and short
+     * enough that the user gets an error they can read.
+     */
+    private static final int CONNECT_TIMEOUT_SECONDS = 5;
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_PASSWORD = "";
 
@@ -61,6 +73,10 @@ public class DatabaseConfig {
         password = (envPassword != null)
                 ? envPassword
                 : props.getProperty("db.password", DEFAULT_PASSWORD);
+
+        // Applies to every DriverManager.getConnection in the app, so a request
+        // fails in seconds instead of hanging when the database is unreachable.
+        DriverManager.setLoginTimeout(CONNECT_TIMEOUT_SECONDS);
 
         initialized = true;
     }

@@ -9,34 +9,67 @@ The JavaFX desktop app remains available. The same Maven project now also runs a
 3. Start the web app with `mvn spring-boot:run`; open `http://localhost:8080`. The JavaFX desktop app can still run with `mvn javafx:run`.
 4. Create the first administrator using `WEB_BOOTSTRAP_ADMIN_EMAIL`, `WEB_BOOTSTRAP_ADMIN_PASSWORD` (at least 16 characters), and optionally `WEB_BOOTSTRAP_ADMIN_NAME`. These variables are read only by the server. The configured account is made an administrator and its password is securely hashed at startup. Keep those variables private.
 
-## Free demo deployment
+## Free deployment: TiDB Cloud Starter and Render
 
-This repo includes a Dockerfile for a Render web service and works with an Aiven managed MySQL service. Aiven's free MySQL plan currently lists 1 CPU, 1 GB RAM, 1 GB storage, no SLA, and may power down an unused service. Render's free web services sleep after 15 minutes idle, take about a minute to wake, and may be suspended if service-initiated internet traffic is unusually high. Treat this as a class/demo deployment, not a dependable production service.
+The free Aiven MySQL tier was retired on 21 December 2026, so this project now uses a free
+**TiDB Cloud Starter** instance, which speaks the MySQL protocol. Nothing in the Java code changes:
+it is the same JDBC driver and the same SQL, with two differences noted below.
 
-1. Create an Aiven MySQL Free service. Choose a nearby region if the console allows it; the Free tier may restrict region choice. Copy the service hostname, port, username, password, and TLS connection details from Aiven.
-2. Connect to Aiven's initial database (`defaultdb`) using the Aiven connection details and execute `database/schema-hosted.sql`, followed by `database/hosted-locations.sql`. These hosted scripts do not drop tables. Do not execute `database/schema.sql` or `database/seed.sql` against an existing or hosted database: the local schema drops tables and the demo seed truncates them and inserts predictable demo accounts.
-3. Push this repository to a Git provider. In Render, create a **Web Service** from the repo and select the Docker runtime. Render detects the included `Dockerfile`; the app binds to its `PORT` environment variable.
-4. Add these Render environment variables. Build the JDBC URL using Aiven's exact hostname and port, selecting `defaultdb` and requiring TLS.
+1. **Create the database.** Sign in at tidbcloud.com, create a **Starter** instance in the region
+   nearest your Render service, and open **Connect** when it is available. Note three things on
+   that screen:
+   - the **username carries the instance prefix**, for example `3PxY9kPm5BqL7dR.root`, not `root`
+   - the port is **4000**, not 3306
+   - the default database is called **`test`**
 
-   - `DB_URL` = `jdbc:mysql://<AIVEN_HOST>:<AIVEN_PORT>/defaultdb?sslMode=REQUIRED&serverTimezone=UTC`
-   - `DB_USER` = Aiven service username
-   - `DB_PASSWORD` = Aiven service password
-   - `SESSION_COOKIE_SECURE` = `true`
-   - `WEB_BOOTSTRAP_ADMIN_EMAIL` = your private administrator email
-   - `WEB_BOOTSTRAP_ADMIN_PASSWORD` = a unique password with at least 16 characters
-   - `WEB_BOOTSTRAP_ADMIN_NAME` = optional display name
+2. **Allow your host through the firewall.** In the instance's network settings, add `0.0.0.0/0`.
+   Render's free tier has no fixed outbound IPs, so a rule limited to your own IP will block the
+   deployed app and look like a wrong password.
 
-5. Deploy. Open the Render URL, register student accounts, sign in as the configured administrator, and review reports and claims. A first visit after inactivity may take around a minute while Render wakes.
+3. **Create the schema and data.** In the TiDB SQL editor, connected to `test`, run these three
+   files in order. They never drop or truncate anything:
+   - `database/schema-tidb.sql`
+   - `database/seed-tidb-locations.sql`
+   - `database/seed-tidb-demo.sql`
 
-If the project already contains data you need, do not use the hosted schema reset or demo seed. Export the current MySQL database and import it into Aiven first, then point the app at that database. Back up the source database before migration.
+   Do not run `database/schema.sql` or `database/seed.sql` here: those are for a local MySQL and
+   they drop and truncate tables.
+
+4. **Deploy to Render.** Create a **Web Service** from the repository with the Docker runtime.
+   Render detects the included `Dockerfile`; the app binds to its `PORT` environment variable.
+
+5. **Set the environment variables** listed below. `DB_URL` must include `sslMode=REQUIRED`, since
+   TiDB Cloud refuses plaintext connections.
+
+6. **Deploy, then check `GET /api/health`.** It returns 200 with `"database":"up"` when everything
+   is wired correctly, and 200 with `"database":"down"` when the app is up but cannot reach the
+   database, which points at the URL, the credentials or the firewall rule.
+
+### What is different on TiDB
+
+- **`CHECK` constraints are parsed but not enforced** unless `tidb_enable_check_constraint` is on.
+  The score range that `database/schema.sql` enforces in the schema is therefore enforced in
+  `MatchAlgorithm` on TiDB, and `schema-tidb.sql` leaves the constraint out rather than pretending.
+- **Connections are closed more aggressively.** TiDB terminates connections idle for around five
+  minutes and recommends a maximum connection lifetime of about five minutes in a pool. The app
+  opens a connection per request, so this does not affect it today; it will matter the day anyone
+  adds a connection pool.
+
+### Keeping a free instance awake
+
+Render spins a free web service down after 15 minutes without traffic and takes about a minute to
+wake it. A free uptime monitor pointed at `/api/health` every 5 minutes keeps it awake and emails
+you when it stops answering. Because `/api/health` always returns 200 while the process is alive,
+add a second check that looks for `"database":"up"` in the body if you also want to be told when
+the database is the thing that broke.
 
 ## Environment variables
 
 | Variable | Required | Purpose |
 |---|---|---|
 | `PORT` | Set by Render | HTTP listener port |
-| `DB_URL` | Yes | JDBC URL to the hosted MySQL database, including TLS options |
-| `DB_USER` | Yes | Database username, server only |
+| `DB_URL` | Yes | JDBC URL to the hosted MySQL-compatible database, including `sslMode=REQUIRED` and `connectTimeout=10000` |
+| `DB_USER` | Yes | Database username, server only. On TiDB Cloud Starter this carries the instance prefix. |
 | `DB_PASSWORD` | Yes | Database password, server only |
 | `SESSION_COOKIE_SECURE` | Production | Set `true` behind HTTPS; leave `false` for local HTTP |
 | `WEB_BOOTSTRAP_ADMIN_EMAIL` | For a new database | Creates/promotes the first admin account |
@@ -45,6 +78,7 @@ If the project already contains data you need, do not use the hosted schema rese
 
 ## API outline
 
+- `GET /api/health` (liveness, no auth, returns 200 while the process is running)
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/locations`, `GET/POST /api/items`
 - `GET /api/matches`
