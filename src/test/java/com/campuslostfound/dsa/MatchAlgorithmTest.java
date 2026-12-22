@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("MatchAlgorithm (5-Criteria Scoring) Tests")
 class MatchAlgorithmTest {
-
     private MatchAlgorithm algorithm;
 
     @BeforeEach
@@ -218,8 +217,6 @@ class MatchAlgorithmTest {
     @DisplayName("A near miss lands in the low confidence band instead of scoring nothing")
     void testLowConfidenceBand() {
         LocalDate date = LocalDate.of(2026, 12, 21);
-        // The exact pair from the live site: the lost wallet was filed at a different
-        // campus location from the found one, and used to score nothing visible.
         Item lost = new LostItem(30002, 1, 5, "Black leather wallet", "personal belongings",
                 "black leather wallet with brown stitching, a library card and a bus pass inside", date);
         Item found = new FoundItem(4, 5, 4, "Black Leather Wallet", "Personal Belongings",
@@ -229,7 +226,6 @@ class MatchAlgorithmTest {
         assertTrue(match.isLowConfidence(), "Expected a low confidence score, got " + match.getScore());
         assertFalse(match.isPossibleMatch());
 
-        // Move the found item to the same location and the same pair is a real match.
         Item sameLocation = new FoundItem(4, 5, 5, "Black Leather Wallet", "Personal Belongings",
                 "Bifold wallet with a library card and a folded bus ticket inside, no cash.", date);
         Match strong = algorithm.compare(lost, sameLocation);

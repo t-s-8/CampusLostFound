@@ -10,28 +10,10 @@ import java.sql.DriverManager;
 import java.util.Properties;
 
 public class DatabaseConfig {
-
     private static final Logger LOG = LoggerFactory.getLogger(DatabaseConfig.class);
 
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/campus_lost_found?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
 
-    /**
-     * Seconds to wait for the TCP, TLS and login handshake before giving up.
-     *
-     * <p>Without a limit, a dead or firewalled database makes every request hang
-     * until the host times it out, which on a free hosting instance looks like the
-     * site is broken rather than the database being unreachable.
-     *
-     * <p>Twenty seconds is deliberate. A serverless database that scales to zero
-     * when idle, such as TiDB Cloud Starter, has to start an instance before it can
-     * complete the handshake, and that can take far longer than a warm server. An
-     * earlier version of this used five seconds, which made every request fail
-     * during a cold start and, because a failed attempt never establishes the
-     * connection that would have warmed the instance, kept failing indefinitely.
-     *
-     * <p>Override with DB_CONNECT_TIMEOUT_SECONDS when a host needs a different
-     * number; the value is read once at startup.
-     */
     private static final int DEFAULT_CONNECT_TIMEOUT_SECONDS = 20;
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_PASSWORD = "";
@@ -87,10 +69,6 @@ public class DatabaseConfig {
                 ? envPassword
                 : props.getProperty("db.password", DEFAULT_PASSWORD);
 
-        // Applies to every DriverManager.getConnection in the app. Note this is a
-        // LOGIN timeout and it takes precedence over connectTimeout in the JDBC URL:
-        // the driver uses it for the socket connect, so raising connectTimeout alone
-        // has no effect while this is set.
         int timeoutSeconds = connectTimeoutSeconds();
         DriverManager.setLoginTimeout(timeoutSeconds);
         LOG.info("Database connection timeout is {} seconds (set DB_CONNECT_TIMEOUT_SECONDS to change it).", timeoutSeconds);

@@ -1,22 +1,3 @@
--- Demo content for the judge: five students and 24 reports, all dated inside the
--- last two weeks so the site never looks abandoned.
---
--- Run this third, after schema-tidb.sql and seed-tidb-locations.sql.
---
--- Two deliberate choices:
---   * There is no administrator here. The admin account is created on startup from
---     WEB_BOOTSTRAP_ADMIN_EMAIL and WEB_BOOTSTRAP_ADMIN_PASSWORD, so the password
---     lives in the host's environment and never in this repository.
---   * There are no rows in "matches". The app creates those when reports are scored,
---     so every score on the site is one the matching algorithm actually produced.
---
--- Dates are relative to CURDATE(), so this stays current whenever it is run.
--- Run it once against an empty database; it is not safe to run twice.
-
--- Five demo students. They own the seeded reports so the catalogue has owners.
--- Their password is held by the project owner and is deliberately not stored in this
--- repository. It is a PBKDF2-HMAC-SHA256 hash above, not a plain SHA-256 of a known
--- password, so knowing the hash does not give anyone a way in.
 INSERT INTO users (user_id, name, email, password_hash, role, created_at) VALUES
 (1,'Aditi Sharma','aditi.sharma@campus.edu','pbkdf2$310000$hHb+bCxGTBzBXD4oYtkL9A$P6oH/0wAKeg68A8qx7PsbCS+vhn6QVKIXLp8Vuk6m6k','STUDENT', NOW() - INTERVAL 30 DAY),
 (2,'Rohan Verma','rohan.verma@campus.edu','pbkdf2$310000$hHb+bCxGTBzBXD4oYtkL9A$P6oH/0wAKeg68A8qx7PsbCS+vhn6QVKIXLp8Vuk6m6k','STUDENT', NOW() - INTERVAL 30 DAY),
@@ -50,9 +31,3 @@ INSERT INTO items (item_id, user_id, location_id, name, category, description, i
 (23,4,6,'Wireless Mouse','Electronics','Dark grey wireless mouse with a worn left click, lost in the computer lab.','LOST',DATE_SUB(CURDATE(), INTERVAL 1 DAY),'ACTIVE',NOW() - INTERVAL 1 DAY),
 (24,5,1,'Prescription Glasses','Accessories','Thin black frame glasses in a brown case, lost while studying on the second floor.','LOST',DATE_SUB(CURDATE(), INTERVAL 6 DAY),'ACTIVE',NOW() - INTERVAL 6 DAY);
 
--- Expected after running all three files:
---   SELECT COUNT(*) FROM locations;  -> 7
---   SELECT COUNT(*) FROM users;      -> 5
---   SELECT COUNT(*) FROM items;      -> 24
---   SELECT COUNT(*) FROM users WHERE role = 'ADMIN';  -> 0  (the app creates the admin)
---   SELECT COUNT(*) FROM matches;    -> 0  (the app creates matches)

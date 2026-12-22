@@ -1,5 +1,3 @@
--- Run this only against the selected, empty hosted database (for example Aiven's defaultdb).
--- Unlike schema.sql, this file does not DROP or truncate tables.
 CREATE TABLE IF NOT EXISTS users (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL, password_hash VARCHAR(255) NOT NULL,

@@ -26,13 +26,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class ItemDAO {
-
     public Item create(Item item) {
         String sql = "INSERT INTO items (user_id, location_id, name, category, description, item_type, item_date, status, created_at) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
             stmt.setInt(1, item.getUserId());
             stmt.setInt(2, item.getLocationId());
             stmt.setString(3, item.getName());
@@ -64,7 +62,6 @@ public class ItemDAO {
                 "FROM items WHERE item_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setInt(1, itemId);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -89,7 +86,6 @@ public class ItemDAO {
         List<Item> items = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setString(1, type.name());
             stmt.setString(2, status.name());
             try (ResultSet rs = stmt.executeQuery()) {
@@ -103,11 +99,6 @@ public class ItemDAO {
         }
     }
 
-    /**
-     * Items for a set of ids, fetched with a single query.
-     * Callers use this instead of calling findById once per row, because every
-     * findById opens its own database connection.
-     */
     public List<Item> findByIds(Collection<Integer> itemIds) {
         if (itemIds == null || itemIds.isEmpty()) {
             return new ArrayList<>();
@@ -120,7 +111,6 @@ public class ItemDAO {
         List<Item> items = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             for (int i = 0; i < ids.size(); i++) {
                 stmt.setInt(i + 1, ids.get(i));
             }
@@ -142,7 +132,6 @@ public class ItemDAO {
         List<Item> items = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setInt(1, userId);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
@@ -159,7 +148,6 @@ public class ItemDAO {
         String sql = "UPDATE items SET status = ? WHERE item_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setString(1, status.name());
             stmt.setInt(2, itemId);
             return stmt.executeUpdate() > 0;
@@ -172,13 +160,6 @@ public class ItemDAO {
         return searchWithStatuses(keyword, category, locationId, type, status == null ? null : List.of(status));
     }
 
-    /**
-     * Same as search, but matching any of several statuses.
-     *
-     * <p>Public browsing needs this: it shows active reports and reports that already
-     * have a possible match, because a report that vanishes the moment it matches
-     * looks to its owner like a report that failed.
-     */
     public List<Item> searchWithStatuses(String keyword, String category, Integer locationId, ItemType type,
                                          Collection<ItemStatus> statuses) {
         StringBuilder sql = new StringBuilder("SELECT item_id, user_id, location_id, name, category, description, item_type, item_date, status, created_at FROM items WHERE 1=1");
@@ -191,8 +172,6 @@ public class ItemDAO {
             params.add(pattern);
         }
         if (category != null && !category.trim().isEmpty()) {
-            // Compared lowercased and trimmed, because the same category can arrive as
-            // "Personal Belongings", "personal belongings", or with stray spaces.
             sql.append(" AND LOWER(TRIM(category)) = ?");
             params.add(Text.normalise(category));
         }
@@ -216,7 +195,6 @@ public class ItemDAO {
         List<Item> items = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql.toString())) {
-
             for (int i = 0; i < params.size(); i++) {
                 stmt.setObject(i + 1, params.get(i));
             }
@@ -237,7 +215,6 @@ public class ItemDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 items.add(mapResultSetToItem(rs));
             }

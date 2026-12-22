@@ -27,10 +27,6 @@ public class AdminBootstrap implements ApplicationRunner {
     }
 
     @Override public void run(ApplicationArguments args) {
-        // Nothing here may stop the application from starting. A misconfigured or
-        // missing administrator is a degraded feature, not a reason to serve nothing:
-        // an exception out of this method aborts startup and the host returns 5xx on
-        // every path, which is far worse than a site with no administrator.
         boolean noEmail = email == null || email.isBlank();
         boolean noPassword = password == null || password.isBlank();
 

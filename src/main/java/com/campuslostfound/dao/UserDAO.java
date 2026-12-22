@@ -19,12 +19,10 @@ import java.util.List;
 import java.util.Optional;
 
 public class UserDAO {
-
     public User create(User user) {
         String sql = "INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
             stmt.setString(1, user.getName());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getPasswordHash());
@@ -51,7 +49,6 @@ public class UserDAO {
         String sql = "SELECT user_id, name, email, password_hash, role, created_at FROM users WHERE email = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setString(1, Text.normalise(email));
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -68,7 +65,6 @@ public class UserDAO {
         String sql = "SELECT user_id, name, email, password_hash, role, created_at FROM users WHERE user_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setInt(1, userId);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -80,7 +76,6 @@ public class UserDAO {
             throw new CampusLostFoundException("Database error finding user by ID: " + e.getMessage(), e);
         }
     }
-
 
     public boolean updatePasswordHash(int userId, String passwordHash) {
         String sql = "UPDATE users SET password_hash = ? WHERE user_id = ?";
@@ -94,7 +89,6 @@ public class UserDAO {
         }
     }
 
-
     public boolean configureBootstrapAdmin(int userId, String passwordHash) {
         String sql = "UPDATE users SET role = 'ADMIN', password_hash = ? WHERE user_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -107,7 +101,6 @@ public class UserDAO {
         }
     }
 
-    /** How many administrator accounts exist. Used by the health check. */
     public long countAdmins() {
         String sql = "SELECT COUNT(*) FROM users WHERE role = 'ADMIN'";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -125,7 +118,6 @@ public class UserDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
                 users.add(mapResultSetToUser(rs));
             }

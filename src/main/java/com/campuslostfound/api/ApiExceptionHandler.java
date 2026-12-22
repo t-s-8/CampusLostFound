@@ -13,7 +13,6 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
-
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -25,10 +24,6 @@ public class ApiExceptionHandler {
     public ResponseEntity<Map<String, String>> application(CampusLostFoundException ex) {
         String message = ex.getMessage();
 
-        // Every DAO wraps its SQLException with a message starting "Database error".
-        // That is a server-side outage, not something the visitor did, so it must not
-        // come back as 400. The real cause goes to the log; the browser gets a 503 and
-        // a sentence that says whose problem it is.
         if (message != null && message.startsWith("Database error")) {
             log.error("Database failure while serving a request: {}", message, ex);
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)

@@ -35,14 +35,6 @@ public class MatchController {
                         explain(m, itemById))).toList();
     }
 
-    /**
-     * Pairs that scored between 50 and 69 for this student.
-     *
-     * <p>These are not matches and are not saved: the response is computed when it is
-     * asked for, so nothing in the database changes and nothing here can be claimed. A
-     * pair that is already saved as a match is left out, because it appears in the list
-     * above instead.
-     */
     @GetMapping("/suggestions")
     public List<SuggestionRecord> suggestions(HttpSession session) {
         User user=sessions.requireUser(session);
@@ -71,7 +63,6 @@ public class MatchController {
         catch(Exception ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unknown match status."); }
     }
 
-    /** The matches this user may see: every match for an admin, their own items' matches for a student. */
     private List<Match> visibleMatches(User user) {
         Map<Integer,Match> visible=new LinkedHashMap<>();
         if (user.isAdmin()) matches.getAllMatches().forEach(m -> visible.put(m.getMatchId(),m));
@@ -83,7 +74,6 @@ public class MatchController {
         return new ArrayList<>(visible.values());
     }
 
-    /** Both sides of every match, fetched with a single query instead of one lookup per row. */
     private Map<Integer,Item> loadItems(Collection<Match> matches) {
         Set<Integer> ids = new LinkedHashSet<>();
         for (Match match : matches) {
@@ -100,7 +90,6 @@ public class MatchController {
         Item item=itemById.get(id);
         return item==null ? null : ItemRecord.from(item,locationById.get(item.getLocationId()),viewerUserId);
     }
-    /** The five numbers behind a saved score, so the page can show the working. */
     private MatchBreakdown explain(Match match, Map<Integer,Item> itemById) {
         return matches.explain(itemById.get(match.getLostItemId()), itemById.get(match.getFoundItemId()));
     }

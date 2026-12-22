@@ -1,4 +1,3 @@
--- Safe starter locations for a new hosted database; these do not overwrite existing rows.
 INSERT IGNORE INTO locations (location_name, building) VALUES
 ('Central Library 2nd Floor Reading Room','Main Library'),
 ('Science Block Chemistry Lab 201','Science Wing B'),

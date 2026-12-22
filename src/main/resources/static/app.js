@@ -51,8 +51,6 @@ async function submitClaim(itemId){const verificationDetails=prompt('Describe a 
 async function renderReport(){
   const host=$('#page-content');
   host.innerHTML=`<div class="welcome-row"><div><h2>Tell the campus what happened</h2><p>Include a few useful details so the right person can recognize the item.</p></div></div><section class="panel"><form id="report-form"><div class="field-grid"><div class="field"><label>Report type<select name="itemType" required><option value="LOST">I lost an item</option><option value="FOUND">I found an item</option></select></label></div><div class="field"><label>Item date<input type="date" name="itemDate" required></label></div><div class="field"><label>Item name<input name="name" required maxlength="150" placeholder="e.g. Blue water bottle"></label></div><div class="field"><label>Category<select name="category" id="report-category" required><option value="">Choose a category</option></select></label><small>Picking from the list is what lets two reports match.</small></div><div class="field"><label>Campus location<select name="locationId" id="report-location" required><option value="">Choose a location</option></select></label></div><div class="field full"><label>Description<textarea name="description" maxlength="2000" placeholder="Color, brand, identifying details, or where it was last seen"></textarea></label><small>Don’t include private contact details.</small></div></div><div class="form-actions"><button class="button primary">Submit report <span>→</span></button></div></form></section>`;
-  // Both lists come from the server: locations, and the categories a report may use.
-  // The API refuses a category that is not on its list, so the form cannot drift from it.
   const [locs,cats]=await Promise.all([api('/api/locations'),api('/api/categories')]);
   $('#report-location').innerHTML+=locs.map(l=>`<option value="${l.locationId}">${esc(l.fullLocation||l.locationName)}</option>`).join('');
   $('#report-category').innerHTML+=cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
@@ -84,7 +82,6 @@ async function renderMatches(){
   }catch(error){target.innerHTML=`<div class="error-banner">${esc(error.message)}</div>`}
   try{
     const list=await api('/api/matches/suggestions');
-    // The student may have clicked to another page while this was loading.
     const suggestions=$('#suggestions-table');
     if(!suggestions) return;
     suggestions.innerHTML=list.length

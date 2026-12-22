@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class ItemService {
-
     private final ItemDAO itemDAO;
     private final LocationDAO locationDAO;
     private final MatchService matchService;
@@ -66,7 +65,6 @@ public class ItemService {
         return itemDAO.findByTypeAndStatus(ItemType.FOUND, ItemStatus.ACTIVE);
     }
 
-    /** Items for a set of ids, fetched in one query instead of one lookup per row. */
     public List<Item> findByIds(Collection<Integer> itemIds) {
         return itemDAO.findByIds(itemIds);
     }
@@ -96,13 +94,6 @@ public class ItemService {
         }
     }
 
-    /**
-     * Checks a report before it is saved and returns the category in its canonical spelling.
-     *
-     * <p>The category must be one the campus uses. That is what keeps "personal belongings",
-     * "Personal Belongings" and "belongings" from becoming three categories that never match
-     * each other, and it is why the browser form is a dropdown instead of a text box.
-     */
     private String validateItemAttributes(String name, String category, LocalDate date, int userId, int locationId) {
         if (name == null || name.trim().isEmpty()) {
             throw new InvalidItemException("Item name cannot be empty.");

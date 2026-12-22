@@ -47,10 +47,6 @@ public class ItemController {
         ItemType itemType = type == null || type.isBlank() ? null : parseType(type);
         Integer viewerId = user == null ? null : user.getUserId();
 
-        // An admin may ask for any single status, or ALL for every status at once,
-        // which is what the admin inventory table uses. Everyone else sees active
-        // reports plus reports that already have a possible match: dropping matched
-        // reports from the list made a fresh report look as if it had failed.
         List<Item> found;
         if (admin && status != null) {
             found = "ALL".equalsIgnoreCase(status.trim())
@@ -61,8 +57,6 @@ public class ItemController {
                     List.of(ItemStatus.ACTIVE, ItemStatus.MATCHED));
         }
 
-        // Owner names are for the admin inventory only: one extra query, and only
-        // for an administrator, so a student browsing never pays for it.
         Map<Integer, String> ownerNames = admin ? ownerNames() : Map.of();
 
         return found.stream()
@@ -84,7 +78,6 @@ public class ItemController {
         return ItemRecord.from(saved, locations.findById(saved.getLocationId()).orElse(null), user.getUserId());
     }
 
-    /** Every account's display name, keyed by user id, fetched once. */
     private Map<Integer, String> ownerNames() {
         Map<Integer, String> names = new HashMap<>();
         for (User owner : users.findAll()) {

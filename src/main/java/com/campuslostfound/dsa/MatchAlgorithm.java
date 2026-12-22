@@ -14,26 +14,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Scores a lost report against a found report out of 100.
- *
- * <p>Five weighted parts, and they add up to exactly 100:
- *
- * <pre>
- *   category     20   the same category, whatever the case or spacing
- *   location     25   the same campus location
- *   date         15   15 same day, 12 within 2 days, 9 within 5, 6 within 7, 3 within 14
- *   name         15   shared key words in the two names
- *   description  25   shared key words in the two descriptions
- * </pre>
- *
- * <p>The description carries more weight than it used to, because it is where a student
- * writes the words that actually identify the item ("brown stitching", "library card",
- * "bus pass"). Every part is a plain number, so every score can be shown as the five
- * numbers that produced it.
- */
 public class MatchAlgorithm {
-
     public static final double CATEGORY_WEIGHT = MatchBreakdown.CATEGORY_MAX;
     public static final double LOCATION_WEIGHT = MatchBreakdown.LOCATION_MAX;
     public static final double DATE_WEIGHT = MatchBreakdown.DATE_MAX;
@@ -73,20 +54,10 @@ public class MatchAlgorithm {
 
         Match match = new Match(0, lostItem.getItemId(), foundItem.getItemId(), totalScore,
                 MatchStatus.PENDING, LocalDateTime.now());
-        // The breakdown travels with the match so the page can show the working, but it is
-        // never written to the database: it is a view of the two items, not a fact of its own.
         match.setBreakdown(breakdown);
         return match;
     }
 
-    /**
-     * The same category, whatever the case or spacing.
-     *
-     * <p>Both sides are reduced to the canonical category name first, so "personal
-     * belongings", "Personal Belongings" and " PERSONAL  BELONGINGS " are one value.
-     * Values that are not on the list at all (older rows, or a category a future version
-     * adds) are still compared fairly, by the same normalised text.
-     */
     public double calculateCategoryScore(Item lost, Item found) {
         if (lost.getCategory() == null || found.getCategory() == null) {
             return 0.0;
@@ -129,26 +100,16 @@ public class MatchAlgorithm {
         return round2(keywordOverlap(lost.getName(), found.getName()) * NAME_WEIGHT);
     }
 
-    /**
-     * How much of the distinctive vocabulary the two descriptions share.
-     *
-     * <p>Stop words and words of one or two letters are dropped, then the shared key
-     * words are measured against the words on both sides. A description that names the
-     * same details as the other one ("library card", "bus pass") scores near the full
-     * 25; two descriptions that share nothing score 0.
-     */
     public double calculateDescriptionScore(Item lost, Item found) {
         return round2(keywordOverlap(lost.getDescription(), found.getDescription()) * DESCRIPTION_WEIGHT);
     }
 
-    /** Shared key words as a fraction of all key words on both sides, 0.0 to 1.0. */
     public static double keywordOverlap(String one, String other) {
         Set<String> left = Text.keywords(one);
         Set<String> right = Text.keywords(other);
         return Text.overlap(left, right);
     }
 
-    /** The key words two texts share, alphabetically. Shown next to a score so a reader can see why. */
     public static List<String> sharedKeywords(String one, String other) {
         return Text.sharedKeywords(one, other);
     }

@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 
 public class MatchService {
-
     private final MatchDAO matchDAO;
     private final ItemDAO itemDAO;
     private final MatchAlgorithm matchAlgorithm;
@@ -60,13 +59,6 @@ public class MatchService {
         return pq.pollAll();
     }
 
-    /**
-     * Pairs for this student that are close but not close enough: 50 up to the 70 cut-off.
-     *
-     * <p>Nothing is written to the database for these. A pair scoring 68 is worth a look,
-     * and hiding it made a near miss look like a report that had failed, but it is not a
-     * match and must never be claimable, so it is recomputed on demand instead of stored.
-     */
     public List<Match> findLowConfidenceMatchesForUser(int userId) {
         List<Item> mine = itemDAO.findByUserId(userId);
         if (mine == null || mine.isEmpty()) {
@@ -78,8 +70,6 @@ public class MatchService {
 
         Map<String, Match> best = new LinkedHashMap<>();
         for (Item item : mine) {
-            // A report that has already been claimed or recovered is settled: it does not
-            // go looking for new candidates.
             if (item.getStatus() != ItemStatus.ACTIVE && item.getStatus() != ItemStatus.MATCHED) {
                 continue;
             }
@@ -91,8 +81,6 @@ public class MatchService {
                 try {
                     Match match = matchAlgorithm.compare(item, candidate);
                     if (match.isLowConfidence()) {
-                        // One row per pair, whether the student reported the lost side, the
-                        // found side, or both.
                         best.putIfAbsent(pairKey(match), match);
                     }
                 } catch (Exception ignored) {
@@ -105,12 +93,6 @@ public class MatchService {
         return suggestions;
     }
 
-    /**
-     * The score breakdown for a pair, recomputed from the two items.
-     *
-     * <p>A saved match stores its score but not the five numbers behind it, so the page
-     * asks for the working whenever it needs to show it.
-     */
     public MatchBreakdown explain(Item one, Item other) {
         if (one == null || other == null) {
             return null;

@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("Text: one set of rules for every comparison")
 class TextTest {
-
     @Test
     @DisplayName("normalise trims, squeezes spaces and lowercases")
     void testNormalise() {
@@ -44,7 +43,6 @@ class TextTest {
         assertEquals(1.0, Text.overlap(Set.of("wallet", "leather"), Set.of("wallet", "leather")), 0.001);
         assertEquals(0.0, Text.overlap(Set.of("wallet"), Set.of("umbrella")), 0.001);
         assertEquals(0.0, Text.overlap(Set.of(), Set.of("wallet")), 0.001);
-        // One shared word out of three plus two: 2 * 1 / (3 + 2).
         assertEquals(0.4, Text.overlap(Set.of("wallet", "leather", "brown"), Set.of("wallet", "umbrella")), 0.001);
     }
 

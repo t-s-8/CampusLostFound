@@ -1,17 +1,3 @@
--- Campus Lost & Found: schema for TiDB Cloud Starter (or any MySQL-compatible server
--- that does not let you create databases).
---
--- Run this against the database your TiDB instance gives you, which is called "test".
--- There is no CREATE DATABASE and no USE statement on purpose: the instance already
--- gave you one, and you cannot create another.
---
--- Differences from database/schema.sql, which is for a local MySQL:
---   * no CREATE DATABASE / USE
---   * no DROP TABLE, so running it twice cannot destroy data
---   * no CHECK constraint on matches.score, because TiDB parses CHECK but does not
---     enforce it unless tidb_enable_check_constraint is switched on. The 0-100 range
---     is enforced in MatchAlgorithm instead, which is where the score is produced.
-
 CREATE TABLE IF NOT EXISTS users (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL, password_hash VARCHAR(255) NOT NULL,

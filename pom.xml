@@ -54,9 +54,6 @@
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql.version}</version>
         </dependency>
-        <!-- Version comes from the Spring Boot BOM. Pinning JUnit Jupiter by hand
-             while the BOM pins the JUnit Platform produces a mismatched pair, and
-             the engine then fails at discovery with NoSuchMethodError. -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
