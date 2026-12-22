@@ -18,7 +18,7 @@ it is the same JDBC driver and the same SQL, with two differences noted below.
 1. **Create the database.** Sign in at tidbcloud.com, create a **Starter** instance in the region
    nearest your Render service, and open **Connect** when it is available. Note three things on
    that screen:
-   - the **username carries the instance prefix**, for example `3PxY9kPm5BqL7dR.root`, not `root`
+   - the **username carries the instance prefix**, for example `ab12cd34ef56.root`, not `root`
    - the port is **4000**, not 3306
    - the default database is called **`test`**
 
@@ -85,4 +85,4 @@ the database is the thing that broke.
 - `GET /api/claims/mine`, `POST /api/claims`, and `POST /api/claims/{id}/approve|reject`
 - Admin only: `GET /api/admin/analytics`, `GET /api/claims/admin/pending`, `GET /api/claims/admin/all`
 
-Mutating API requests require the session CSRF token returned by `GET /api/auth/csrf`; the bundled browser app handles it. Session authentication and admin checks run on the server. Public item browsing returns active reports only. Registration always creates a student account; only the server-configured bootstrap account can be promoted to administrator.
+Mutating API requests require the session CSRF token returned by `GET /api/auth/csrf`; the bundled browser app handles it. Session authentication and admin checks run on the server. Public item browsing returns active reports and reports that already have a possible match. Registration always creates a student account; only the server-configured bootstrap account can be promoted to administrator.

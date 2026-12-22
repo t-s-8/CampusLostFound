@@ -157,7 +157,7 @@ image.
 | Variable | Purpose |
 |---|---|
 | `DB_URL` | JDBC URL, including `sslMode=REQUIRED` for TiDB Cloud and `connectTimeout=10000` |
-| `DB_USER` | Database user. On TiDB Cloud Starter this carries the instance prefix, e.g. `3PxY9kPm5BqL7dR.root` |
+| `DB_USER` | Database user. On TiDB Cloud Starter this carries the instance prefix, e.g. `ab12cd34ef56.root` |
 | `DB_PASSWORD` | Database password. Server-side only, never in the repository. |
 | `PORT` | Set by the host |
 | `SESSION_COOKIE_SECURE` | `true` behind HTTPS |

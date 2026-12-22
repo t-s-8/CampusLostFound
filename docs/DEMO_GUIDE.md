@@ -60,21 +60,21 @@ Focus: Show how modern Object-Oriented principles are genuinely applied in the J
   > "Campus Lost & Found solves the problem of scattered, informal lost-and-found tracking on campus. Our objective was to design a clean, layered desktop application in Java 26 using JavaFX and MySQL, strictly demonstrating OOP concepts like inheritance, polymorphism, encapsulation, and custom exception handling, while enforcing relational database integrity via JDBC."
 
 ### Step 2: Show the Model Class Hierarchy (Inheritance) (2 Mins)
-* **File to Open**: [`src/main/java/com/campuslostfound/model/Item.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/model/Item.java)
+* **File to Open**: [`src/main/java/com/campuslostfound/model/Item.java`](src/main/java/com/campuslostfound/model/Item.java)
 * **What to show**:
   * Show lines 9–40: `public abstract class Item`
   * Explain common properties: `itemId`, `userId`, `locationId`, `name`, `category`, `description`, `itemType`, `itemDate`, `status`, and `createdAt`.
 * **Files to Open next**:
-  * [`src/main/java/com/campuslostfound/model/LostItem.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/model/LostItem.java): Show `public class LostItem extends Item`.
-  * [`src/main/java/com/campuslostfound/model/FoundItem.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/model/FoundItem.java): Show `public class FoundItem extends Item`.
-  * [`src/main/java/com/campuslostfound/model/Admin.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/model/Admin.java): Show `public class Admin extends User`.
+  * [`src/main/java/com/campuslostfound/model/LostItem.java`](src/main/java/com/campuslostfound/model/LostItem.java): Show `public class LostItem extends Item`.
+  * [`src/main/java/com/campuslostfound/model/FoundItem.java`](src/main/java/com/campuslostfound/model/FoundItem.java): Show `public class FoundItem extends Item`.
+  * [`src/main/java/com/campuslostfound/model/Admin.java`](src/main/java/com/campuslostfound/model/Admin.java): Show `public class Admin extends User`.
 * **What to explain**:
   * Base class `Item` encapsulates shared attributes and common logic across all reported belongings.
   * Child classes `LostItem` and `FoundItem` inherit those fields and specialize behavior.
   * Code reuse: we do not duplicate common setters, getters, or field declarations.
 
 ### Step 3: Demonstrate Encapsulation & Data Protection (2 Mins)
-* **File to Open**: [`src/main/java/com/campuslostfound/model/Item.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/model/Item.java#L80-L125)
+* **File to Open**: [`src/main/java/com/campuslostfound/model/Item.java`](src/main/java/com/campuslostfound/model/Item.java#L80-L125)
 * **What to show**:
   * Point out that all class variables (`name`, `category`, `status`, etc.) are declared `private`.
   * Show the validation logic inside `setName(String name)`:
@@ -90,7 +90,7 @@ Focus: Show how modern Object-Oriented principles are genuinely applied in the J
   * Encapsulation is not just writing getters and setters; it is safeguarding internal object invariants. External code cannot set an item's name to `null` or a blank string, because the setter enforces business rules and throws an exception immediately.
 
 ### Step 4: Demonstrate Polymorphism (Dynamic Method Dispatch) (2 Mins)
-* **File to Open**: [`src/main/java/com/campuslostfound/model/Item.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/model/Item.java#L63-L72)
+* **File to Open**: [`src/main/java/com/campuslostfound/model/Item.java`](src/main/java/com/campuslostfound/model/Item.java#L63-L72)
 * **What to show**:
   * Show the two abstract method definitions in `Item.java`:
     ```java
@@ -125,12 +125,11 @@ Focus: Show how modern Object-Oriented principles are genuinely applied in the J
 
 ### Step 5: Demonstrate Exception Handling (1.5 Mins)
 * **Files to Open**:
-  * [`src/main/java/com/campuslostfound/exception/CampusLostFoundException.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/exception/CampusLostFoundException.java)
-  * [`src/main/java/com/campuslostfound/exception/InvalidClaimException.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/exception/InvalidClaimException.java)
+  * [`src/main/java/com/campuslostfound/exception/CampusLostFoundException.java`](src/main/java/com/campuslostfound/exception/CampusLostFoundException.java)
+  * [`src/main/java/com/campuslostfound/exception/InvalidClaimException.java`](src/main/java/com/campuslostfound/exception/InvalidClaimException.java)
 * **What to explain**:
   * Custom unchecked exceptions (`extends RuntimeException`) represent domain errors cleanly.
-  * In [`ClaimService.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/service/ClaimService.java#L63-L65): If a student attempts to file a claim on an item they reported themselves, the system throws `InvalidClaimException("You cannot submit a claim on an item you reported yourself.")`.
-  * The JavaFX UI catches domain exceptions and displays a user-friendly alert via [`AlertHelper.java`](file:///Users/t_s_8/Desktop/CampusLostFound/src/main/java/com/campuslostfound/ui/AlertHelper.java).
+  * In [`ClaimService.java`](src/main/java/com/campuslostfound/service/ClaimService.java#L63-L65): If a student attempts to file a claim on an item they reported themselves, the system throws `InvalidClaimException("You cannot submit a claim on an item you reported yourself.")`.
 
 ### Step 6: Explain Layered Architecture & Separation of Concerns (1.5 Mins)
 * **What to show**:
@@ -155,7 +154,7 @@ Focus: Show relational database design, schema constraints, normalization, SQL q
   SHOW TABLES;
   ```
 * Explain the 5 tables: `users`, `locations`, `items`, `matches`, `claims`.
-* Open the rendered ER diagram at [`docs/ERD.png`](file:///Users/t_s_8/Desktop/CampusLostFound/docs/ERD.png) and explain the 1:N cardinalities.
+* Open the rendered ER diagram at [`docs/ERD.png`](docs/ERD.png) and explain the 1:N cardinalities.
 
 ### Step 2: Prove 50 Pre-Seeded Item Reports (1 Min)
 * Run this query in MySQL Workbench:
